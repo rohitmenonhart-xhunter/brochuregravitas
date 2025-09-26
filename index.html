@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mockello - Career Expo Terminal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #00ff41;
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(0, 255, 65, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 255, 65, 0.03) 0%, transparent 50%);
+        }
+        
+        .terminal-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .terminal-header {
+            background: linear-gradient(90deg, #1a1a1a, #2a2a2a, #1a1a1a);
+            border-bottom: 2px solid #00ff41;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 255, 65, 0.3);
+        }
+        
+        .terminal-title {
+            color: #00ff41;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00ff41;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        .terminal-controls {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .close { background: #ff5555; }
+        .minimize { background: #ffff55; }
+        .maximize { background: #55ff55; }
+        
+        .terminal-body {
+            flex: 1;
+            background: #000000;
+            padding: 20px;
+            overflow-y: auto;
+            position: relative;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 255, 65, 0.03) 2px,
+                    rgba(0, 255, 65, 0.03) 4px
+                );
+        }
+        
+        .content-line {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            color: #00ff41;
+            text-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
+            opacity: 0;
+            animation: typewriter 0.1s ease-in-out forwards;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .terminal-header {
+                padding: 8px 15px;
+            }
+            
+            .terminal-title {
+                font-size: 14px;
+            }
+            
+            .terminal-body {
+                padding: 15px;
+                font-size: 12px;
+            }
+            
+            .content-line {
+                font-size: 12px;
+                line-height: 1.5;
+                margin-bottom: 6px;
+            }
+            
+            .control-btn {
+                width: 10px;
+                height: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .terminal-header {
+                padding: 6px 12px;
+            }
+            
+            .terminal-title {
+                font-size: 12px;
+            }
+            
+            .terminal-body {
+                padding: 12px;
+            }
+            
+            .content-line {
+                font-size: 11px;
+                line-height: 1.4;
+                margin-bottom: 5px;
+            }
+            
+            .control-btn {
+                width: 8px;
+                height: 8px;
+            }
+        }
+        
+        /* Touch improvements */
+        @media (hover: none) and (pointer: coarse) {
+            .terminal-body {
+                -webkit-overflow-scrolling: touch;
+                scroll-behavior: smooth;
+            }
+            
+            .content-line {
+                -webkit-user-select: text;
+                user-select: text;
+            }
+        }
+        
+        .prompt {
+            color: #ffffff;
+            font-weight: bold;
+        }
+        
+        .section-header {
+            color: #00ffff;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00ffff;
+        }
+        
+        .highlight {
+            color: #ffff00;
+            background: rgba(255, 255, 0, 0.1);
+            padding: 2px 4px;
+        }
+        
+        .success {
+            color: #00ff00;
+        }
+        
+        .warning {
+            color: #ff8800;
+        }
+        
+        .error {
+            color: #ff4444;
+        }
+        
+        .cursor {
+            color: #00ff41;
+            animation: blink 1s infinite;
+            font-weight: bold;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #00ff41; }
+            to { text-shadow: 0 0 20px #00ff41, 0 0 30px #00ff41; }
+        }
+        
+        @keyframes typewriter {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.05;
+            z-index: -1;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #00ff41;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00cc33;
+        }
+    </style>
+</head>
+<body>
+    <canvas class="matrix-bg" id="matrix"></canvas>
+    
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <span class="terminal-title">MOCKELLO CAREER EXPO TERMINAL v2.1.0</span>
+            <div class="terminal-controls">
+                <button class="control-btn close"></button>
+                <button class="control-btn minimize"></button>
+                <button class="control-btn maximize"></button>
+            </div>
+        </div>
+        
+        <div class="terminal-body" id="terminal-content">
+            <!-- Content will be dynamically added by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Matrix background effect
+        function initMatrix() {
+            const canvas = document.getElementById('matrix');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+            const charArray = chars.split('');
+            
+            // Responsive font size for mobile
+            const isMobile = window.innerWidth <= 768;
+            const fontSize = isMobile ? 10 : 14;
+            const columns = Math.floor(canvas.width / fontSize);
+            
+            // Reduce performance on mobile
+            const animationSpeed = isMobile ? 150 : 100;
+            
+            const drops = [];
+            for (let x = 0; x < columns; x++) {
+                drops[x] = 1;
+            }
+            
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#00ff41';
+                ctx.font = fontSize + 'px monospace';
+                
+                // Reduce columns on mobile for better performance
+                const step = isMobile ? 2 : 1;
+                
+                for (let i = 0; i < drops.length; i += step) {
+                    const text = charArray[Math.floor(Math.random() * charArray.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            
+            setInterval(draw, animationSpeed);
+        }
+        
+        // Terminal content organized by sections
+        const terminalSections = [
+            // Header Section
+            {
+                name: "header",
+                pauseBefore: 0,
+                lines: [
+                    { text: 'mockello@career-expo:~$ cat report_draft.txt', class: 'prompt' },
+                    { text: '' },
+                    { text: '═══════════════════════════════════════════════════════════════════════════════', class: 'section-header' },
+                    { text: '                          MOCKELLO - CAREER EXPO REPORT DRAFT', class: 'section-header' },
+                    { text: '═══════════════════════════════════════════════════════════════════════════════', class: 'section-header' },
+                    { text: '' }
+                ]
+            },
+            // Title Page Section
+            {
+                name: "title",
+                pauseBefore: 50,
+                lines: [
+                    { text: '┌─ TITLE PAGE ──────────────────────────────────────────────────────────────────┐', class: 'section-header' },
+                    { text: '│' },
+                    { text: '│  Report Title: Mockello – Research-Driven AI & Software Lab', class: 'highlight' },
+                    { text: '│  Team Name: Mockello Research & Development' },
+                    { text: '│  Team Lead: Rohit Menon' },
+                    { text: '│  Date: 27th September 2025' },
+                    { text: '│  Institution: Vellore Institute of Technology (Career Expo)' },
+                    { text: '│' },
+                    { text: '└───────────────────────────────────────────────────────────────────────────────┘', class: 'section-header' },
+                    { text: '' }
+                ]
+            },
+            // Abstract Section
+            {
+                name: "abstract",
+                pauseBefore: 50,
+                lines: [
+                    { text: '┌─ ABSTRACT / EXECUTIVE SUMMARY ────────────────────────────────────────────────┐', class: 'section-header' },
+                    { text: '│' },
+                    { text: '│  Mockello is an AI and full-stack software research lab that identifies' },
+                    { text: '│  real-world problems and develops innovative solutions. Our focus ranges' },
+                    { text: '│  from education and student development to enterprise tools and productivity' },
+                    { text: '│  frameworks. Through products like Interview Simulator, Librarri (LMS),' },
+                    { text: '│  Capsona (offline Speech-to-Text), and Attyn (task management), we create' },
+                    { text: '│  impactful solutions for students, professionals, and organizations.' },
+                    { text: '│' },
+                    { text: '└───────────────────────────────────────────────────────────────────────────────┘', class: 'section-header' },
+                    { text: '' }
+                ]
+            },
+            // Mission Section
+            {
+                name: "mission",
+                pauseBefore: 50,
+                lines: [
+                    { text: '┌─ MISSION STATEMENT ───────────────────────────────────────────────────────────┐', class: 'section-header' },
+                    { text: '│' },
+                    { text: '│  We are Mockello, a research-driven startup focused on AI, software,' },
+                    { text: '│  and problem-solving innovation. Our mission is to bridge gaps in' },
+                    { text: '│  technology, education, and productivity by developing tools that' },
+                    { text: '│  create real-world impact.', class: 'highlight' },
+                    { text: '│' },
+                    { text: '└───────────────────────────────────────────────────────────────────────────────┘', class: 'section-header' },
+                    { text: '' }
+                ]
+            },
+            // Problem Statement Section
+            {
+                name: "problems",
+                pauseBefore: 50,
+                lines: [
+                    { text: '┌─ PROBLEM STATEMENT ───────────────────────────────────────────────────────────┐', class: 'section-header' },
+                    { text: '│' },
+                    { text: '│  Across education and industry, people face:', class: 'warning' },
+                    { text: '│' },
+                    { text: '│  Students → Lack of practical preparation for interviews and limited', class: 'error' },
+                    { text: '│             access to flexible learning tools.', class: 'error' },
+                    { text: '│' },
+                    { text: '│  Teachers/Institutions → Difficulty in providing personalized training', class: 'error' },
+                    { text: '│                          and scalable learning platforms.', class: 'error' },
+                    { text: '│' },
+                    { text: '│  Companies → Inefficient workflows, communication gaps, and', class: 'error' },
+                    { text: '│              recruitment challenges.', class: 'error' },
+                    { text: '│' },
+                    { text: '│  Why it matters: These gaps slow down personal growth, reduce', class: 'warning' },
+                    { text: '│  productivity, and waste opportunities for both individuals and organizations.', class: 'warning' },
+                    { text: '│' },
+                    { text: '└───────────────────────────────────────────────────────────────────────────────┘', class: 'section-header' },
+                    { text: '' }
+                ]
+            },
+            // Methodology Section
+            {
+                name: "methodology",
+                pauseBefore: 50,
+                lines: [
+                    { text: '┌─ METHODOLOGY / APPROACH ──────────────────────────────────────────────────────┐', class: 'section-header' },
+                    { text: '│' },
+                    { text: '│  Our approach follows a research-to-product pipeline:', class: 'highlight' },
+                    { text: '│' },
+                    { text: '│  1. Problem Identification → Survey, feedback, market study', class: 'success' },
+                    { text: '│  2. Analysis → Define requirements, explore AI & software frameworks', class: 'success' },
+                    { text: '│  3. Design → Build product architecture, user-centric design', class: 'success' },
+                    { text: '│  4. Implementation → Full-stack development, AI model integration', class: 'success' },
+                    { text: '│  5. Testing & Iteration → Collect feedback, refine, optimize', class: 'success' },
+                    { text: '│  6. Deployment → Deliver as web apps, mobile apps, or desktop tools', class: 'success' },
+                    { text: '│' },
+                    { text: '└───────────────────────────────────────────────────────────────────────────────┘', class: 'section-header' },
+                    { text: '' }
+                ]
+            },
+            // Work Status Section
+            {
+                name: "status",
+                pauseBefore: 50,
+                lines: [
+                    { text: '┌─ CURRENT WORK STATUS ─────────────────────────────────────────────────────────┐', class: 'section-header' },
+                    { text: '│' },
+                    { text: '│  [✓] COMPLETED → Interview Simulator MVP, Capsona Windows App, Attyn prototype', class: 'success' },
+                    { text: '│  [⚡] IN PROGRESS → Librarri LMS beta testing, Mockello AI frameworks research', class: 'warning' },
+                    { text: '│  [⏳] PENDING → Expansion of product suite, scaling collaborations,', class: 'error' },
+                    { text: '│                student training modules', class: 'error' },
+                    { text: '│' },
+                    { text: '└───────────────────────────────────────────────────────────────────────────────┘', class: 'section-header' },
+                    { text: '' }
+                ]
+            },
+            // Products Section
+            {
+                name: "products",
+                pauseBefore: 50,
+                lines: [
+                    { text: '┌─ PRODUCT OFFERINGS ───────────────────────────────────────────────────────────┐', class: 'section-header' },
+                    { text: '│' },
+                    { text: '│  Interview Simulator → Boost confidence and communication skills', class: 'highlight' },
+                    { text: '│  Librarri → Access/create microcourses for self-paced learning', class: 'highlight' },
+                    { text: '│  Capsona → Leverage fast offline transcription for projects', class: 'highlight' },
+                    { text: '│  Attyn → Advanced task management and workflow automation', class: 'highlight' },
+                    { text: '│' },
+                    { text: '│  Career Exposure → Participate in AI-driven tools, internships,', class: 'success' },
+                    { text: '│                    and resume building opportunities', class: 'success' },
+                    { text: '│' },
+                    { text: '└───────────────────────────────────────────────────────────────────────────────┘', class: 'section-header' },
+                    { text: '' }
+                ]
+            },
+            // Results Section
+            {
+                name: "results",
+                pauseBefore: 50,
+                lines: [
+                    { text: '┌─ RESULTS / EXPECTED OUTCOMES ─────────────────────────────────────────────────┐', class: 'section-header' },
+                    { text: '│' },
+                    { text: '│  ✓ Improved student confidence in interviews (positive feedback)', class: 'success' },
+                    { text: '│  ✓ Faster workflows in organizations (~30% time reduction with Attyn)', class: 'success' },
+                    { text: '│  ✓ Accessible, offline-first AI tools (real-time transcription)', class: 'success' },
+                    { text: '│' },
+                    { text: '│  Expected deliverables: More scalable products, open collaborations,', class: 'highlight' },
+                    { text: '│  and student-focused programs.', class: 'highlight' },
+                    { text: '│' },
+                    { text: '└───────────────────────────────────────────────────────────────────────────────┘', class: 'section-header' },
+                    { text: '' }
+                ]
+            },
+            // Challenges Section
+            {
+                name: "challenges",
+                pauseBefore: 50,
+                lines: [
+                    { text: '┌─ CHALLENGES / LIMITATIONS ────────────────────────────────────────────────────┐', class: 'section-header' },
+                    { text: '│' },
+                    { text: '│  ⚠ Limited resources and manpower for rapid scaling', class: 'warning' },
+                    { text: '│  ⚠ Balancing R&D with product deployment', class: 'warning' },
+                    { text: '│  ⚠ Hardware dependency for high-performance AI tasks', class: 'warning' },
+                    { text: '│  ⚠ Need for broader real-world testing and validation', class: 'warning' },
+                    { text: '│' },
+                    { text: '└───────────────────────────────────────────────────────────────────────────────┘', class: 'section-header' },
+                    { text: '' }
+                ]
+            },
+            // Roadmap Section
+            {
+                name: "roadmap",
+                pauseBefore: 50,
+                lines: [
+                    { text: '┌─ FUTURE ROADMAP ──────────────────────────────────────────────────────────────┐', class: 'section-header' },
+                    { text: '│' },
+                    { text: '│  → Expand Interview Simulator to support multiple languages and industries' },
+                    { text: '│  → Scale Librarri as a community-driven learning ecosystem' },
+                    { text: '│  → Enhance Capsona with multi-platform support (Mac, Linux, Mobile)' },
+                    { text: '│  → Extend Attyn into a full enterprise workflow automation suite' },
+                    { text: '│  → Continue R&D on efficient AI frameworks (SLMs, agent orchestration)' },
+                    { text: '│' },
+                    { text: '└───────────────────────────────────────────────────────────────────────────────┘', class: 'section-header' },
+                    { text: '' }
+                ]
+            },
+            // Conclusion Section
+            {
+                name: "conclusion",
+                pauseBefore: 50,
+                lines: [
+                    { text: '┌─ CONCLUSION ──────────────────────────────────────────────────────────────────┐', class: 'section-header' },
+                    { text: '│' },
+                    { text: '│  Mockello is more than just a startup — it\'s a research and innovation hub.', class: 'highlight' },
+                    { text: '│  Our products show that practical solutions can emerge from focused' },
+                    { text: '│  problem-solving. For students, we provide skill-building opportunities;' },
+                    { text: '│  for professionals, productivity tools; and for partners, a chance to' },
+                    { text: '│  collaborate on cutting-edge AI development. Together, we aim to shape' },
+                    { text: '│  a future where ideas become impactful solutions.', class: 'success' },
+                    { text: '│' },
+                    { text: '└───────────────────────────────────────────────────────────────────────────────┘', class: 'section-header' },
+                    { text: '' }
+                ]
+            },
+            // Final Section
+            {
+                name: "final",
+                pauseBefore: 50,
+                lines: [
+                    { text: 'mockello@career-expo:~$ echo "Report completed successfully!"', class: 'prompt' },
+                    { text: 'Report completed successfully!', class: 'success' },
+                    { text: 'mockello@career-expo:~$ <span class="cursor">█</span>', class: 'prompt' }
+                ]
+            }
+        ];
+        
+        function typewriterEffect() {
+            const terminalBody = document.getElementById('terminal-content');
+            let currentSection = 0;
+            let cumulativeDelay = 0;
+            
+            function addSection() {
+                if (currentSection >= terminalSections.length) return;
+                
+                const section = terminalSections[currentSection];
+                
+                // Add pause before section
+                cumulativeDelay += section.pauseBefore;
+                
+                // Add section heading indicator
+                setTimeout(() => {
+                    const sectionDiv = document.createElement('div');
+                    sectionDiv.className = 'content-line';
+                    sectionDiv.innerHTML = `<span style="color: #666; font-size: 12px;">// Loading ${section.name} section...</span>`;
+                    sectionDiv.style.opacity = '0.5';
+                    terminalBody.appendChild(sectionDiv);
+                    terminalBody.scrollTop = terminalBody.scrollHeight;
+                    
+                    // Remove the loading indicator after a short delay
+                    setTimeout(() => {
+                        if (sectionDiv.parentNode) {
+                            sectionDiv.remove();
+                        }
+                    }, 80);
+                }, cumulativeDelay);
+                
+                cumulativeDelay += 100; // Time for loading indicator (much faster)
+                
+                // Add each line in the section
+                section.lines.forEach((line, index) => {
+                    setTimeout(() => {
+                        const div = document.createElement('div');
+                        div.className = `content-line ${line.class || ''}`;
+                        div.innerHTML = line.text;
+                        div.style.animationDelay = '0ms';
+                        terminalBody.appendChild(div);
+                        
+                        // Scroll to bottom
+                        terminalBody.scrollTop = terminalBody.scrollHeight;
+                        
+                        // If this is the last line of the section, start next section
+                        if (index === section.lines.length - 1) {
+                            currentSection++;
+                            setTimeout(addSection, 50); // Much faster transition between sections
+                        }
+                    }, cumulativeDelay + (index * 30)); // 30ms between lines (much faster)
+                });
+                
+                cumulativeDelay += section.lines.length * 30 + 50; // Total time for this section (much faster)
+            }
+            
+            addSection();
+        }
+        
+        // Initialize
+        window.onload = function() {
+            initMatrix();
+            setTimeout(typewriterEffect, 1000);
+        };
+        
+        // Handle window resize for matrix
+        window.addEventListener('resize', function() {
+            const canvas = document.getElementById('matrix');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
